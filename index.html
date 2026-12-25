@@ -3,9 +3,28 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:auto;max-width:540px;background:#101920;color:#f3f6f6;font:16px system-ui;padding:env(safe-area-inset-top) 16px 40vh}header{position:sticky;top:0;background:#101920;z-index:1;padding:12px 0}nav,summary,footer{display:flex;align-items:center;justify-content:space-between}nav{font-weight:850;letter-spacing:2px;margin-bottom:10px}button,input{color:inherit;background:#20303d;border:0;border-radius:13px;font:600 16px system-ui;min-height:46px;touch-action:manipulation}nav button{font-size:14px;padding:0 15px}#jump{width:100%;background:linear-gradient(115deg,#183e48,#205b61);text-align:left;padding:16px 20px;font-size:23px;position:relative}#jump:after{content:"◎";position:absolute;right:19px;top:12px;color:#91e9d0;font-size:36px}small{display:block;font:14px system-ui;color:#a6bac6;margin-top:4px}#jump small{color:#c3ebe4}summary{padding:18px 0;cursor:pointer;font-weight:650;gap:8px}summary::-webkit-details-marker{display:none}summary:after{content:"＋";color:#a6bac6}details[open] summary:after{content:"−"}details{border-bottom:1px solid #283641}summary small{margin-left:auto;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-bottom:20px}.grid button{height:52px;font-variant-numeric:tabular-nums}.yes{background:#235247;color:#adf4d5}.yes:before{content:'✓ ';font-size:13px}.now,#apply{background:#ffbf64;color:#221b10}dialog{background:#152530;color:white;border:none;border-radius:22px;width:min(92%,400px);padding:22px}dialog::backdrop{background:#000a}input{width:100%;padding:12px;margin:12px 0}footer button{padding:0 14px}h3{margin:0 0 10px}label{display:flex;align-items:center;gap:10px;margin-bottom:16px}label input{width:22px;height:22px}#hint{text-align:center;padding:4px 0 8px}
 #watch{display:flex;align-items:center;justify-content:center;gap:9px;background:#91e9d0;color:#101920;border-radius:13px;font-weight:700;text-decoration:none;min-height:48px;margin-top:8px}
 @media(max-height:510px){header{position:static}}
+html{-webkit-text-size-adjust:100%}
+body{font-size:1rem;padding-inline:.9rem}nav{font-size:clamp(13px,1rem,4.4vw);letter-spacing:1px;gap:6px;margin-bottom:.5rem}nav button{font-size:.9rem;padding:0 .65rem;min-height:max(40px,2.55rem)}#prefs{margin-left:auto}
+header{padding:.55rem 0;top:env(safe-area-inset-top);box-shadow:0 -60px #101920}
+#jump{font-size:1.4rem;padding:.75rem 1rem}#jump:after{font-size:1.8rem;top:.5rem;right:1rem}
+small{font-size:.85rem}#watch{font-size:1rem;margin-top:.45rem;min-height:max(44px,2.85rem)}
+details{border-color:#35434b}summary{display:block;position:relative;text-align:center;padding:1.35rem 1.5rem;font-weight:550;font-size:1.33rem;line-height:1.22;color:#dce4e9}
+summary span{display:block;margin-bottom:.36rem}summary small{display:inline;font-size:.83rem}
+summary:after,details[open] summary:after{content:"";position:absolute;right:.5rem;top:45%;width:.45rem;height:.45rem;border:solid #86969e;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+details[open] summary:after{transform:rotate(225deg)}
+.active summary{color:#95e5ca;background:linear-gradient(90deg,transparent,#19363a,transparent)}
+.active summary small{color:#acd3cf}
+.grid{gap:.45rem;padding:.5rem 0 1.25rem}
+.grid button{font-size:1.04rem;height:3.15rem;min-height:44px;padding:0;border-radius:.75rem;scroll-margin-top:27vh}
+#settings{font-size:16px}#scale{accent-color:#65dabb;padding:0}hr{border:0;border-top:1px solid #35434b;margin:18px 0}#copy{width:100%;font-size:14px}#done{background:#91e9d0;color:#102120}
+@media(max-height:610px){header{position:static}.grid button{scroll-margin-top:0}}
 </style>
-<header><nav>⎈ ONE PIECE<button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a></header>
+<header><nav>⎈ ONE PIECE<button id=prefs aria-label="Масштаб и настройки">Аа</button><button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a></header>
 <small id=hint>✓ Просмотрено　 ·　 Золотая — смотреть дальше</small><main></main>
+<dialog id=settings><h3>Масштаб · <output id=pct></output></h3>
+<input type=range id=scale aria-label="Масштаб интерфейса" min=75 max=125 step=5>
+<footer><button id=reset>100%</button><button id=done>Готово</button></footer>
+<hr><button id=copy>Скопировать ссылку YummyAnime</button><small>Если Safari не открылся, вставь ссылку в адресную строку.</small><small>Ван Пис · v3</small></dialog>
 <dialog id=box><form><h3>С какой серии продолжить?</h3><input id=num type=number inputmode=numeric min=1 max=1180 required><label><input type=checkbox id=bulk>Отметить все предыдущие</label><footer><button type=button id=cancel>Закрыть</button><button id=apply>Продолжить</button></footer></form></dialog>
 <script>
 const arcs=`1 Романс Доун
@@ -93,7 +112,8 @@ function paint(){
 for(let g of groups){
 let count=0
 for(let i=g.a;i<=g.b;i++){let done=seen.has(i);count+=+done;buttons[i].className=done?'yes':pos===i?'now':'';buttons[i].setAttribute('aria-pressed',done)}
-g.info.textContent=count+' / '+(g.b-g.a+1)}
+g.d.className=pos>=g.a&&pos<=g.b?'active':''
+g.info.textContent=(g.a===g.b?'Серия '+g.a:g.a+'–'+g.b)+'  ·  '+(count===g.b-g.a+1?'✓ Просмотрено':count+' из '+(g.b-g.a+1))}
 $('#jump').innerHTML=(pos>1180?'До конца списка':'Серия '+pos)+'<small>'+buttons[Math.min(pos,1180)].arc+' · '+seen.size+' из 1180</small>'
 try{localStorage.opTrack=JSON.stringify({pos,seen:[...seen]})}catch{$('#hint').textContent='Не удалось сохранить прогресс на устройстве'}
 }
@@ -104,8 +124,8 @@ el.scrollIntoView({block:'center'})
 }
 arcs.forEach(([a,title],k)=>{
 let b=(arcs[k+1]?.[0]||1181)-1,d=document.createElement('details')
-d.innerHTML='<summary><span>'+title+'<small>'+a+(a===b?'':'–'+b)+'</small></span><small></small></summary><div class=grid></div>'
-groups.push({a,b,info:d.querySelector('summary>small')})
+d.innerHTML='<summary><span>'+title+'</span><small></small></summary><div class=grid></div>'
+groups.push({a,b,d,info:d.querySelector('summary>small')})
 for(let n=a;n<=b;n++){
 let el=buttons[n]=document.createElement('button')
 el.arc=title;el.textContent=n;el.setAttribute('aria-label','Серия '+n)
@@ -120,6 +140,27 @@ $('#jump').onclick=go
 $('#edit').onclick=()=>{num.value=Math.min(pos,1180);bulk.checked=false;box.showModal();num.select()}
 $('#cancel').onclick=()=>box.close()
 $('form').onsubmit=e=>{e.preventDefault();pos=+num.value;if(bulk.checked)for(let i=1;i<pos;i++)seen.add(i);seen.delete(pos);box.close();paint();go()}
+const watch=$('#watch'),url=watch.href,scale=$('#scale'),settings=$('#settings')
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone){
+watch.removeAttribute('target')
+watch.href='x-safari-'+url
+watch.textContent='▶ Смотреть в Safari ↗'
+}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#copy').textContent='Ссылка скопирована'}catch{prompt('Скопируй ссылку',url)}}
+function resize(value){
+scale.value=value
+document.documentElement.style.fontSize=scale.value+'%'
+$('#pct').textContent=scale.value+'%'
+try{localStorage.opScale=scale.value}catch{}
+}
+let initial=90
+try{initial=localStorage.opScale||90}catch{}
+resize(initial)
+scale.oninput=()=>resize(scale.value)
+$('#reset').onclick=()=>resize(100)
+$('#prefs').onclick=()=>{$('#copy').textContent='Скопировать ссылку YummyAnime';settings.showModal()}
+$('#done').onclick=()=>settings.close()
+settings.onclose=go
 paint();go()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
