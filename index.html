@@ -1,0 +1,125 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#101920"><link rel=manifest href="manifest.webmanifest"><link rel=apple-touch-icon href="192.png"><title>Ван Пис</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:auto;max-width:540px;background:#101920;color:#f3f6f6;font:16px system-ui;padding:env(safe-area-inset-top) 16px 40vh}header{position:sticky;top:0;background:#101920;z-index:1;padding:12px 0}nav,summary,footer{display:flex;align-items:center;justify-content:space-between}nav{font-weight:850;letter-spacing:2px;margin-bottom:10px}button,input{color:inherit;background:#20303d;border:0;border-radius:13px;font:600 16px system-ui;min-height:46px;touch-action:manipulation}nav button{font-size:14px;padding:0 15px}#jump{width:100%;background:linear-gradient(115deg,#183e48,#205b61);text-align:left;padding:16px 20px;font-size:23px;position:relative}#jump:after{content:"◎";position:absolute;right:19px;top:12px;color:#91e9d0;font-size:36px}small{display:block;font:14px system-ui;color:#a6bac6;margin-top:4px}#jump small{color:#c3ebe4}summary{padding:18px 0;cursor:pointer;font-weight:650;gap:8px}summary::-webkit-details-marker{display:none}summary:after{content:"＋";color:#a6bac6}details[open] summary:after{content:"−"}details{border-bottom:1px solid #283641}summary small{margin-left:auto;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-bottom:20px}.grid button{height:52px;font-variant-numeric:tabular-nums}.yes{background:#235247;color:#adf4d5}.yes:before{content:'✓ ';font-size:13px}.now,#apply{background:#ffbf64;color:#221b10}dialog{background:#152530;color:white;border:none;border-radius:22px;width:min(92%,400px);padding:22px}dialog::backdrop{background:#000a}input{width:100%;padding:12px;margin:12px 0}footer button{padding:0 14px}h3{margin:0 0 10px}label{display:flex;align-items:center;gap:10px;margin-bottom:16px}label input{width:22px;height:22px}#hint{text-align:center;padding:4px 0 8px}
+#watch{display:flex;align-items:center;justify-content:center;gap:9px;background:#91e9d0;color:#101920;border-radius:13px;font-weight:700;text-decoration:none;min-height:48px;margin-top:8px}
+@media(max-height:510px){header{position:static}}
+</style>
+<header><nav>⎈ ONE PIECE<button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a></header>
+<small id=hint>✓ Просмотрено　 ·　 Золотая — смотреть дальше</small><main></main>
+<dialog id=box><form><h3>С какой серии продолжить?</h3><input id=num type=number inputmode=numeric min=1 max=1180 required><label><input type=checkbox id=bulk>Отметить все предыдущие</label><footer><button type=button id=cancel>Закрыть</button><button id=apply>Продолжить</button></footer></form></dialog>
+<script>
+const arcs=`1 Романс Доун
+4 Оранжевый город
+9 Деревня Сироп
+19 Барати
+31 Арлонг Парк
+45 Логтаун
+46 История Багги
+48 Логтаун · продолжение
+54 Апис
+62 Реверс-Маунтин
+64 Виски-Пик
+68 История Коби и Хельмеппо
+70 Литл-Гарден
+78 Остров Драм
+92 Алабаста
+131 После Алабасты
+136 Козий остров
+139 Остров Рулука
+144 Джая
+153 Скайпия
+196 G-8
+207 Лонг Ринг Лонг Ленд
+220 Океан снов
+225 Возвращение Фокси
+227 Аокидзи
+229 Вотер 7
+264 Эниес Лобби
+279 Воспоминания команды
+284 Эниес Лобби · продолжение
+291 Босс Луффи
+293 Эниес Лобби · продолжение
+303 Босс Луффи
+304 Эниес Лобби · финал
+313 После Эниес Лобби
+326 Ледяной охотник
+336 Чоппермен
+337 Триллер Барк
+382 Спа-Айленд
+385 Архипелаг Сабаоди
+406 Босс Луффи
+408 Амазон Лили
+418 Истории команды
+422 Импел Даун
+426 Литл Ист Блю
+430 Импел Даун · продолжение
+453 Истории команды
+457 Перед войной
+459 Маринфорд
+490 После войны
+492 Торико
+493 После войны · продолжение
+517 Возвращение на Сабаоди
+523 Остров рыболюдей
+542 Торико
+543 Остров рыболюдей · продолжение
+575 Амбиции Z
+579 Панк Хазард
+590 Торико и Драконий жемчуг
+591 Панк Хазард · продолжение
+626 Возвращение Цезаря
+629 Дресс Роза
+747 Серебряная шахта
+751 Дзо
+780 Новобранцы Дозора
+783 Пирожный остров
+878 Ревери
+890 Вано
+895 Гильдия Сидра
+897 Вано · продолжение
+907 Романс Доун · спецвыпуск
+908 Вано · продолжение
+1029 Прошлое Уты
+1031 Вано · финал
+1086 После Вано
+1089 Эггхед
+1156 Эльбаф`.split('\n').map(s=>[parseInt(s),s.slice(s.indexOf(' ')+1)])
+const $=s=>document.querySelector(s),buttons=[],groups=[],box=$('#box'),num=$('#num'),bulk=$('#bulk')
+let state={pos:446,seen:[]}
+try{state=JSON.parse(localStorage.opTrack||'null')||state}catch{}
+let seen=new Set(state.seen),pos=state.pos
+function next(n){for(let i=n;i<=1180;i++)if(!seen.has(i))return i;return 1181}
+function paint(){
+for(let g of groups){
+let count=0
+for(let i=g.a;i<=g.b;i++){let done=seen.has(i);count+=+done;buttons[i].className=done?'yes':pos===i?'now':'';buttons[i].setAttribute('aria-pressed',done)}
+g.info.textContent=count+' / '+(g.b-g.a+1)}
+$('#jump').innerHTML=(pos>1180?'До конца списка':'Серия '+pos)+'<small>'+buttons[Math.min(pos,1180)].arc+' · '+seen.size+' из 1180</small>'
+try{localStorage.opTrack=JSON.stringify({pos,seen:[...seen]})}catch{$('#hint').textContent='Не удалось сохранить прогресс на устройстве'}
+}
+function go(){
+let el=buttons[Math.min(pos,1180)]
+el.closest('details').open=true
+el.scrollIntoView({block:'center'})
+}
+arcs.forEach(([a,title],k)=>{
+let b=(arcs[k+1]?.[0]||1181)-1,d=document.createElement('details')
+d.innerHTML='<summary><span>'+title+'<small>'+a+(a===b?'':'–'+b)+'</small></span><small></small></summary><div class=grid></div>'
+groups.push({a,b,info:d.querySelector('summary>small')})
+for(let n=a;n<=b;n++){
+let el=buttons[n]=document.createElement('button')
+el.arc=title;el.textContent=n;el.setAttribute('aria-label','Серия '+n)
+el.onclick=()=>{
+if(seen.delete(n)){if(n<pos&&next(n+1)===pos)pos=n}
+else{seen.add(n);if(n===pos)pos=next(n)}
+paint()
+}
+d.lastChild.append(el)}
+$('main').append(d)})
+$('#jump').onclick=go
+$('#edit').onclick=()=>{num.value=Math.min(pos,1180);bulk.checked=false;box.showModal();num.select()}
+$('#cancel').onclick=()=>box.close()
+$('form').onsubmit=e=>{e.preventDefault();pos=+num.value;if(bulk.checked)for(let i=1;i<pos;i++)seen.add(i);seen.delete(pos);box.close();paint();go()}
+paint();go()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>
