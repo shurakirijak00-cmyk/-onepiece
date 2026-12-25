@@ -50,13 +50,26 @@ body[data-view=tiles] .active summary:before{background:#8cd8bc}
 #settings #copy{background:none;color:#b3c4cc;min-height:34px}
 #settings small{text-align:center;font-size:11px;margin:0}
 @media(max-width:360px){nav{letter-spacing:0}#box footer{flex-wrap:wrap;gap:5px}}
+#fold{display:flex;gap:8px;padding-top:4px}
+#fold button{flex:1;background:transparent;color:#a7bfc6;min-height:36px;font-size:clamp(12px,1rem,15px);font-weight:500;padding:0}
+#fold button:disabled{opacity:.45}
+#sizeLabel{justify-content:space-between;margin:0 0 12px;font-size:15px}
+#density{color:#c5e9df;background:#203640;border:0;border-radius:9px;padding:9px;font-size:16px}
+.active summary{background:linear-gradient(90deg,#183036,#214740,#183036);color:#a3efd4;border-radius:.8rem}
+.active summary small{color:#b6dcd4}
+body[data-density=compact]{--cell:55px;--h:34px;--f:13px;--gap:5px}
+body[data-density=dense]{--cell:45px;--h:30px;--f:12px;--gap:4px}
+body:not([data-density=classic]) .grid{grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:var(--gap);padding:8px 0 12px}
+body:not([data-density=classic]) .grid button{height:var(--h);min-height:0;font-size:var(--f);border-radius:8px;position:relative}
+body:not([data-density=classic]) .grid .yes:before{content:"";position:absolute;top:2px;right:3px;width:3px;height:5px;border:solid #9bd9ba;border-width:0 1px 1px 0;transform:rotate(45deg)}
+@media(max-height:730px){header{position:static}}
 </style>
-<header><nav>⎈ ONE PIECE<button id=prefs aria-label="Масштаб и настройки">Аа</button><button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a></header>
+<header><nav>⎈ ONE PIECE<button id=prefs aria-label="Масштаб и настройки">Аа</button><button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a><div id=fold><button id=expand>Развернуть все</button><button id=collapse>Свернуть все</button></div></header>
 <small id=hint>✓ Просмотрено　 ·　 Золотая — смотреть дальше</small><main></main>
 <dialog id=settings><div id=modes><button data-view=center>☰<br>Центр</button><button data-view=tiles>▦<br>Плитки</button><button data-view=list>≡<br>Список</button></div><h3>Масштаб · <output id=pct></output></h3>
 <input type=range id=scale aria-label="Масштаб интерфейса" min=50 max=150 step=5>
-<footer><button id=reset>100%</button><button id=done>Готово</button></footer>
-<hr><button id=copy>Скопировать ссылку YummyAnime</button><small>Если Safari не открылся, вставь ссылку в адресную строку.</small><small>Ван Пис · v4</small></dialog>
+<label id=sizeLabel>Серии<select id=density><option value="dense">Мелкие</option><option value="compact">Компактные</option><option value="classic">Как в v4</option></select></label><footer><button id=reset>100%</button><button id=done>Готово</button></footer>
+<hr><button id=copy>Скопировать ссылку YummyAnime</button><small>Если Safari не открылся, вставь ссылку в адресную строку.</small><small>Ван Пис · v5</small></dialog>
 <dialog id=box><form><h3>С какой серии продолжить?</h3><input id=num type=number inputmode=numeric min=1 max=1180 required><label><input type=checkbox id=bulk>Отметить все предыдущие</label><footer><button type=button id=cancel>Закрыть</button><button id=apply>Продолжить</button></footer></form></dialog>
 <script>
 const arcs=`1 Романс Доун
@@ -208,7 +221,37 @@ let mode='center'
 try{mode=localStorage.opView||mode}catch{}
 choose(mode)
 modes.forEach(b=>b.onclick=()=>choose(b.dataset.view))
-settings.onclose=()=>{groups.forEach(g=>g.d.open=g.wasOpen);go()}
+const density=$('#density')
+function setDensity(v){
+ density.value=['classic','dense','compact'].includes(v)?v:'compact'
+ document.body.dataset.density=density.value
+ try{localStorage.opDensity=density.value}catch{}
+}
+let savedDensity
+try{savedDensity=localStorage.opDensity}catch{}
+setDensity(savedDensity)
+density.onchange=()=>setDensity(density.value)
+function syncFold(){
+ $('#expand').disabled=groups.every(g=>g.d.open)
+ $('#collapse').disabled=groups.every(g=>!g.d.open)
+}
+function fold(open){
+ const anchor=groups.find(g=>pos>=g.a&&pos<=g.b)||groups.at(-1)
+ for(const g of groups)g.d.open=open
+ syncFold()
+ if(open)go()
+ else anchor.d.scrollIntoView({block:'center'})
+}
+$('#expand').onclick=()=>fold(true)
+$('#collapse').onclick=()=>fold(false)
+for(const g of groups)g.d.ontoggle=syncFold
+settings.onclose=()=>{
+ groups.forEach(g=>g.d.open=g.wasOpen)
+ const current=buttons[Math.min(pos,1180)]
+ if(current.closest('details').open)go()
+ else current.closest('details').scrollIntoView({block:'center'})
+ syncFold()
+}
 paint();go()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
