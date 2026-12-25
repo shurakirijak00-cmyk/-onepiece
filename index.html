@@ -18,13 +18,45 @@ details[open] summary:after{transform:rotate(225deg)}
 .grid button{font-size:1.04rem;height:3.15rem;min-height:44px;padding:0;border-radius:.75rem;scroll-margin-top:27vh}
 #settings{font-size:16px}#scale{accent-color:#65dabb;padding:0}hr{border:0;border-top:1px solid #35434b;margin:18px 0}#copy{width:100%;font-size:14px}#done{background:#91e9d0;color:#102120}
 @media(max-height:610px){header{position:static}.grid button{scroll-margin-top:0}}
+body{color:#cbd7dc;background:#121c23;padding-bottom:65vh}
+header{background:#121c23;box-shadow:0 -60px #121c23}
+#watch{background:#83bcab;font-weight:550;font-size:min(1rem,5vw)}
+#jump{background:#203c43}#jump small{color:#a5c4c8}
+#jump:after{display:none}nav button{font-size:min(.95rem,4.5vw);padding:0 min(.7rem,3vw)}
+#hint{font-size:max(10px,.8rem)}
+summary{color:#c1cdd3;font-weight:500;min-height:44px}
+summary small{font-size:max(10px,.83rem);color:#91a6af}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(max(5.95rem,19%),31%),1fr))}
+.grid button{font-weight:500;font-size:1.18rem;min-height:38px;height:3rem}
+body[data-view=list] summary{display:flex;justify-content:space-between;text-align:left;padding:.85rem 1.8rem .85rem .5rem;font-size:1.13rem;flex-wrap:wrap;gap:4px}
+body[data-view=list] summary span{margin:0;flex:1 1 9rem}
+body[data-view=list] summary small{margin:0;white-space:normal}
+body[data-view=tiles] main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.65rem;align-items:stretch}
+body[data-view=tiles] details{background:#1b2a34;border:0;border-radius:1rem;min-width:0}
+body[data-view=tiles] details[open]{grid-column:1/-1;padding:0 .6rem}
+body[data-view=tiles] summary{padding:1rem .45rem;font-size:1.06rem;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;gap:.3rem}
+body[data-view=tiles] details:not([open]) summary{height:100%}
+body[data-view=tiles] summary small{margin:0;white-space:normal}
+body[data-view=tiles] summary:after{display:none}
+body[data-view=tiles] summary:before{content:"";width:2.25rem;height:1.7rem;background:#7896a6;clip-path:polygon(0 0,38% 0,50% 18%,100% 18%,100% 100%,0 100%);border-radius:.22rem;margin-bottom:.3rem}
+body[data-view=tiles] .active summary:before{background:#8cd8bc}
+#settings{margin:auto auto 0;border-radius:22px 22px 0 0;padding:15px 18px max(15px,env(safe-area-inset-bottom));max-height:55dvh;width:min(100%,540px);border:1px solid #344853}
+#settings::backdrop{background:#0002}
+#modes{display:flex;gap:6px;margin-bottom:12px}
+#modes button{flex:1;font-size:14px;padding:6px}
+#modes [aria-pressed=true]{background:#335c58;color:#bcf2df}
+#settings h3{font-size:15px;margin:0}#scale{margin:0}
+#settings hr,#settings #copy+small{display:none}
+#settings #copy{background:none;color:#b3c4cc;min-height:34px}
+#settings small{text-align:center;font-size:11px;margin:0}
+@media(max-width:360px){nav{letter-spacing:0}#box footer{flex-wrap:wrap;gap:5px}}
 </style>
 <header><nav>⎈ ONE PIECE<button id=prefs aria-label="Масштаб и настройки">Аа</button><button id=edit>К серии</button></nav><button id=jump></button><a id="watch" href="https://ru.yummyani.me/catalog/item/van-pis-tv-2025-07-28" target="_blank" rel="noopener noreferrer">▶ Смотреть на YummyAnime ↗</a></header>
 <small id=hint>✓ Просмотрено　 ·　 Золотая — смотреть дальше</small><main></main>
-<dialog id=settings><h3>Масштаб · <output id=pct></output></h3>
-<input type=range id=scale aria-label="Масштаб интерфейса" min=75 max=125 step=5>
+<dialog id=settings><div id=modes><button data-view=center>☰<br>Центр</button><button data-view=tiles>▦<br>Плитки</button><button data-view=list>≡<br>Список</button></div><h3>Масштаб · <output id=pct></output></h3>
+<input type=range id=scale aria-label="Масштаб интерфейса" min=50 max=150 step=5>
 <footer><button id=reset>100%</button><button id=done>Готово</button></footer>
-<hr><button id=copy>Скопировать ссылку YummyAnime</button><small>Если Safari не открылся, вставь ссылку в адресную строку.</small><small>Ван Пис · v3</small></dialog>
+<hr><button id=copy>Скопировать ссылку YummyAnime</button><small>Если Safari не открылся, вставь ссылку в адресную строку.</small><small>Ван Пис · v4</small></dialog>
 <dialog id=box><form><h3>С какой серии продолжить?</h3><input id=num type=number inputmode=numeric min=1 max=1180 required><label><input type=checkbox id=bulk>Отметить все предыдущие</label><footer><button type=button id=cancel>Закрыть</button><button id=apply>Продолжить</button></footer></form></dialog>
 <script>
 const arcs=`1 Романс Доун
@@ -150,17 +182,33 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#co
 function resize(value){
 scale.value=value
 document.documentElement.style.fontSize=scale.value+'%'
-$('#pct').textContent=scale.value+'%'
+$('#pct').textContent=scale.value+'%';if(settings.open)preview()
 try{localStorage.opScale=scale.value}catch{}
 }
-let initial=90
-try{initial=localStorage.opScale||90}catch{}
+let initial=70
+try{initial=localStorage.opScale||70}catch{}
 resize(initial)
 scale.oninput=()=>resize(scale.value)
 $('#reset').onclick=()=>resize(100)
-$('#prefs').onclick=()=>{$('#copy').textContent='Скопировать ссылку YummyAnime';settings.showModal()}
+$('#prefs').onclick=()=>{$('#copy').textContent='Скопировать ссылку YummyAnime';groups.forEach(g=>{g.wasOpen=g.d.open;g.d.open=false});settings.showModal();preview()}
 $('#done').onclick=()=>settings.close()
-settings.onclose=go
+const modes=[...document.querySelectorAll('#modes button')]
+function preview(){
+ const d=buttons[Math.min(pos,1180)].closest('details')
+ const top=document.querySelector('header').getBoundingClientRect().bottom
+ window.scrollBy(0,d.getBoundingClientRect().top-top-6)
+}
+function choose(view){
+ document.body.dataset.view=view
+ modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))
+ try{localStorage.opView=view}catch{}
+ if(settings.open)preview()
+}
+let mode='center'
+try{mode=localStorage.opView||mode}catch{}
+choose(mode)
+modes.forEach(b=>b.onclick=()=>choose(b.dataset.view))
+settings.onclose=()=>{groups.forEach(g=>g.d.open=g.wasOpen);go()}
 paint();go()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
